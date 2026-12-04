@@ -49,29 +49,31 @@ function test_input($data) {
 
     <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]);?>" method="post">
         <label for="">Name</label>
-        <input type="text" name="name">
+        <input type="text" name="name" value="<?php echo $name; ?>">
         <span class="error">* <?php echo $nameErr; ?> </span>
         <br><br>
 
         <label for="">Email</label>
-        <input type="text" name="email">
+        <input type="text" name="email" value="<?php echo $email; ?>">
         <span class="error">* <?php echo $emailErr; ?> </span>
         <br><br>
 
+        <label for="">Gender</label>
+        <input type="radio" name="gender" value="female" <?php if(isset($gender) && $gender=="female") echo "checked"; ?>>Female
+        <input type="radio" name="gender" value="male" <?php if(isset($gender) && $gender == "male") echo "checked"; ?>>Male
+        <input type="radio" name="gender" value="other" <?php if(isset($gender) && $gender == "other") echo "checked"; ?>>Other
+        <span class="error">* <?php echo $genderErr; ?></span>
+        <br><br>
+
         <label for="">Website</label>
-        <input type="text" name="website">
+        <input type="text" name="website" value="<?php echo $website; ?>">
         <span class="error">* <?php echo $websiteErr; ?></span>
         <br><br>
 
         <label for="">Comment</label>
-        <textarea name="comment" rows="5" cols="40"></textarea>
-        <br><br>
-
-        <label for="">Gender</label>
-        <input type="radio" value="female" name="gender">Female
-        <input type="radio" value="male" name="gender">Male
-        <input type="radio" value="other" name="gender">Other
-        <span class="error">* <?php echo $genderErr; ?></span>
+        <textarea name="comment" rows="5" cols="40">
+            <?php echo $comment; ?>
+        </textarea>
         <br><br>
 
         <input type="submit" name="submit" value="Submit">
