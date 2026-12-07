@@ -100,3 +100,19 @@ CREATE TABLE IF NOT EXISTS books (
 | **Database Access** | Uses `mysqli` (or `PDO`) with `prepare()` and `bind_param()` directly in PHP scripts. | Uses **JDBC**, **Spring Data JPA**, or **Hibernate** with connection pools (HikariCP) and entity/repository classes. |
 | **UI / Templates** | HTML and PHP (`<?php ... ?>`) can live together in the same `.php` file. | Strict separation: Java controllers return data to template engines (Thymeleaf / JSP) or JSON to a frontend. |
 | **Type System** | Dynamically typed (`$price`, `$title` don't need explicit type declarations). | Statically typed (every variable, parameter, and return type is checked at compile time). |
+
+---
+
+## Updates & New Features
+
+### v1.1 - Search & Sort (`index.php`)
+- **Search by Title or Author:** Added a `GET` search bar (`?search=...`) using SQL `LIKE` with `%` wildcards (`%keyword%`) inside a prepared statement (`WHERE title LIKE ? OR author LIKE ?`).
+- **Sort Books:** Added a sort dropdown (`?sort=newest`, `price_asc`, `price_desc`, `title_asc`) mapped through a safe `switch` whitelist into `ORDER BY`.
+- **Reset Filter:** Added a **Reset** button that clears query parameters back to `index.php`.
+
+### What I Learned
+- **`GET` vs `POST`:** Search and sort use `method="get"` so filters stay in the URL (`index.php?search=monk&sort=price_asc`), making results refreshable and bookmarkable.
+- **`name` vs PHP variable:** The HTML `name` attribute (`name="sort"`) sends the user's choice over HTTP to `$_GET["sort"]`; PHP then uses `$sort` to echo `selected` on the matching `<option>` when rendering the page back.
+- **Handling invalid URL inputs:** Resetting `$sort = "newest"` inside the `switch` `default:` branch keeps the dropdown synced if someone manually types an invalid `?sort=` value in the URL.
+- **Why Prepared Statements stop SQL Injection:** Normal SQL mixes user input directly into the SQL command, allowing characters like `'` or `OR '1'='1'` to alter the query. `prepare()` sends and locks the SQL template (`?`) first, and `bind_param()` sends user input separately as plain data—so user text can never execute as SQL.
+- **Why `ORDER BY` uses a `switch` whitelist:** SQL `?` placeholders only work for values, not column names or `ASC`/`DESC`. A `switch` statement ensures only approved `ORDER BY` clauses reach MySQL.
