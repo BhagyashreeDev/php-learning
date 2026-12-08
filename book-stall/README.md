@@ -116,3 +116,12 @@ CREATE TABLE IF NOT EXISTS books (
 - **Handling invalid URL inputs:** Resetting `$sort = "newest"` inside the `switch` `default:` branch keeps the dropdown synced if someone manually types an invalid `?sort=` value in the URL.
 - **Why Prepared Statements stop SQL Injection:** Normal SQL mixes user input directly into the SQL command, allowing characters like `'` or `OR '1'='1'` to alter the query. `prepare()` sends and locks the SQL template (`?`) first, and `bind_param()` sends user input separately as plain data—so user text can never execute as SQL.
 - **Why `ORDER BY` uses a `switch` whitelist:** SQL `?` placeholders only work for values, not column names or `ASC`/`DESC`. A `switch` statement ensures only approved `ORDER BY` clauses reach MySQL.
+
+### v1.2 - Live AJAX Search & Sort + Modular Refactor
+- **Live Search & Sort (`search_books.php`):** Added an AJAX endpoint that returns only `<tr>` rows as the user types (`onkeyup`) or changes the sort dropdown (`onchange`), updating `#bookTableBody` without a full page reload.
+- **Modular Query Helper (`includes/book_queries.php`):** Moved `getBooks($conn, $search, $sort)` into one shared function used by both `index.php` and `search_books.php`.
+- **Modular Row Partial (`includes/book_rows.php`):** Moved the `<tr>` HTML loop into one shared partial used by both `index.php` and `search_books.php`.
+
+### What I Learned (v1.2)
+- **How AJAX connects two PHP files:** `index.php` does not `require "search_books.php"`; instead, JavaScript (`XMLHttpRequest`) calls `search_books.php?search=...&sort=...` over HTTP in the background and injects `this.responseText` into `<tbody id="bookTableBody">`.
+- **Avoiding duplication (DRY):** Extracting SQL queries into `includes/book_queries.php` and table rows into `includes/book_rows.php` keeps both initial page load and AJAX updates using a single source of truth.
