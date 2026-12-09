@@ -1,3 +1,10 @@
+<?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+?>
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,6 +17,15 @@
 <nav class="navbar navbar-dark bg-dark mb-4">
     <div class="container">
         <a class="navbar-brand" href="index.php">Book Stall</a>
+        <div class="d-flex align-items-center gap-2">
+            <?php if(isset($_SESSION["username"])): ?>
+                <span class="text-light me-2">Hi, <?php echo htmlspecialchars($_SESSION["username"]); ?></span>
+                <a href="logout.php" class="btn btn-sm btn-outline-light">Logout</a>
+            <?php else: ?>
+                <a href="login.php" class="btn btn-sm btn-outline-light">Login</a>
+                <a href="register.php" class="btn btn-sm btn-outline-light">Register</a>
+            <?php endif; ?>
+        </div>
     </div>
 </nav>
 <div class="container">

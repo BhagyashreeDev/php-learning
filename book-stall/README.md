@@ -125,3 +125,14 @@ CREATE TABLE IF NOT EXISTS books (
 ### What I Learned (v1.2)
 - **How AJAX connects two PHP files:** `index.php` does not `require "search_books.php"`; instead, JavaScript (`XMLHttpRequest`) calls `search_books.php?search=...&sort=...` over HTTP in the background and injects `this.responseText` into `<tbody id="bookTableBody">`.
 - **Avoiding duplication (DRY):** Extracting SQL queries into `includes/book_queries.php` and table rows into `includes/book_rows.php` keeps both initial page load and AJAX updates using a single source of truth.
+
+### v1.3 - User Authentication (Register, Login, Logout) + Footer
+- **Register (`register.php`):** Creates a new user in the `users` table with `password_hash($password, PASSWORD_DEFAULT)` and checks for duplicate usernames.
+- **Login & Logout (`login.php`, `logout.php`):** Verifies passwords with `password_verify()`, stores `user_id` and `username` in `$_SESSION`, and clears/destroys the session on logout.
+- **Route Protection (`includes/auth.php`):** Modular auth guard included at the top of `add.php`, `edit.php`, and `delete.php` to redirect unauthenticated users to `login.php`.
+- **Navbar & Footer (`includes/header.php`, `includes/footer.php`):** Shows logged-in username + Logout (or Login/Register) in the navbar and adds a footer.
+
+### What I Learned (v1.3)
+- **How `session_start()` works:** It does not create a new session on every page—if the browser sends a `PHPSESSID` cookie, PHP resumes that existing server-side session file (`C:\xampp\tmp\sess_<id>`).
+- **Why sessions are secure:** The browser only holds the random `PHPSESSID` ID, while `user_id` and `username` stay on the server. Faking a `PHPSESSID` in the browser opens an empty session with no `user_id`, so `auth.php` blocks access.
+- **Public vs. protected pages:** `index.php` stays public for browsing/searching, while `add.php`, `edit.php`, and `delete.php` require login via `includes/auth.php`.

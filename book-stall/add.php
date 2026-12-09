@@ -1,4 +1,5 @@
 <?php
+require "includes/auth.php";
 require "db.php";
 $error = "";
 $title = $author = $price = "";
